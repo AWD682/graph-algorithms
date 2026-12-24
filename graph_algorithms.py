@@ -46,8 +46,7 @@ setrecursionlimit(10**6)
 # 二分图左右两侧各自从 0 编号；无权边为 (u, v)，带权边为 (u, v, w)。
 
 
-# 基础遍历：深度优先搜索（DFS，教材算法 2.1）。O(n + m)
-# 从指定顶点 s 出发，返回 visited；未访问顶点为 False。
+# 基础遍历：深度优先搜索
 def dfs(n, graph, s):
     visited = [False] * n
 
@@ -61,7 +60,7 @@ def dfs(n, graph, s):
     return visited
 
 
-# 基础遍历：广度优先搜索（BFS，教材算法 2.3）。O(n + m)
+# 基础遍历：广度优先搜索（BFS，教材算法 2.3）。
 # 返回 (visited, d)；d[u] 为 s 到 u 的无权最短距离，不可达时为 inf。
 def bfs(n, graph, s):
     visited = [False] * n
@@ -81,7 +80,7 @@ def bfs(n, graph, s):
     return visited, d
 
 
-# 1. 割点（DFSCV）：无向图；支持非连通图。O(n + m)
+# 1. 割点（DFSCV）：无向图；支持非连通图。
 def cut_vertices(n, graph):
     d = [0] * n
     low = [0] * n
@@ -132,12 +131,12 @@ def _bipartition(n, graph, *, first_vertex=0):
     return samePart
 
 
-# 2. 二分图判定（DFSBpt）：无向图；支持非连通图。O(n + m)
+# 2. 二分图判定（DFSBpt）：无向图；支持非连通图。
 def is_bipartite(n, graph):
     return _bipartition(n, graph) is not None
 
 
-# 3. 欧拉迹（Hierholzer）：无向图，可含重边、自环。O(n + m)
+# 3. 欧拉迹（Hierholzer）：无向图，可含重边、自环。
 # edges = [(u, v), ...]，每条边只传一次；无欧拉迹返回 None。
 # 无边时返回 [0]（n=0 时返回 []）；原 edges 不变。
 def euler_trail(n, edges):
@@ -171,7 +170,7 @@ def euler_trail(n, edges):
 
 # 3. 欧拉迹（Fleury，教材算法 3.2）：无向图，可含重边、自环。
 # 每次优先选择剩余图中的非割边；无非割边可选时才经过割边。
-# 每一步至多运行一次 DFS 求割边，时间 O(m(n + m))，空间 O(n + m)。
+# 每一步至多运行一次 DFS 求割边。
 # 与 euler_trail 相同，返回顶点序列；无欧拉迹返回 None，原 edges 不变。
 def fleury(n, edges):
     graph = [dict() for _ in range(n)]  # 边编号 -> 另一端点
@@ -180,7 +179,7 @@ def fleury(n, edges):
         graph[u][i] = v
         graph[v][i] = u
         degree[u] += 1
-        degree[v] += 1                 # 自环对度数贡献 2
+        degree[v] += 1              
 
     odd = [u for u in range(n) if degree[u] % 2]
     if len(odd) not in (0, 2):
@@ -235,7 +234,7 @@ def fleury(n, edges):
     return ans
 
 
-# 4. 块分解（DFSBlk）：无向简单图；支持非连通图。O(n + m)
+# 4. 块分解（DFSBlk）：无向简单图；支持非连通图。
 # 返回各块的顶点集合；桥的两个端点构成一个块，孤立点单独成块。
 def biconnected_components(n, graph):
     d = [0] * n
@@ -257,7 +256,7 @@ def biconnected_components(n, graph):
                     block = set()
                     while True:
                         x, y = S.pop()
-                        block.update((x, y))##将x和y作为两个独立元素分别加入block,block是点集
+                        block.update((x, y))
                         if (x, y) == (u, v):
                             break
                     blocks.append(block)
@@ -273,7 +272,7 @@ def biconnected_components(n, graph):
     return blocks
 
 
-# 5. 匈牙利算法（DFS 增广）：二分图最大匹配。O(n * (m + e))
+# 5. 匈牙利算法（DFS 增广）：二分图最大匹配。
 # n、m 为左右顶点数，e 为边数；两侧分别从 0 编号。
 # graph[u] 仅存左侧顶点 u 对应的右侧邻点；返回最大匹配数。
 
@@ -299,7 +298,7 @@ def hungarian(n, m, graph):
     return ans  # 若需要匹配方案，可改为 return ans, matchR
 
 
-# 6.1 只有原图邻接表时，先构造 HK 的输入。O(n + e)
+# 6.1 只有原图邻接表时，先构造 HK 的输入。
 # graph[u] 存 u 的邻点，每条无向边在两个端点的邻接表中各存一次。
 # 默认原图顶点为 0..n-1；若编号为 1..n 且 graph[0] 留空，传 first_vertex=1。
 # 返回 (L, R, L_graph)，染色冲突时返回 None。孤立点也会分到一侧。
@@ -327,9 +326,6 @@ def prepare_hk_input(n, graph, *, first_vertex=0):
 
 
 # 用法（原图编号为 1..n，保证为二分图时；0 起编号则省略 first_vertex）：
-# L, R, L_graph = prepare_hk_input(n, graph, first_vertex=1)
-# ans, matchL, matchR = hopcroft_karp(len(L), len(R), L_graph, return_matching=True)
-# matching_edges = [(L[i], R[j]) for i, j in enumerate(matchL) if j != -1]
 
 # 6.2 Hopcroft-Karp：二分图最大匹配。O((n + m + e) sqrt(n + m))
 # n、m 为左右顶点数；两侧分别从 0 编号；graph[u] 仅存左侧到右侧的邻点。
@@ -390,7 +386,7 @@ def hopcroft_karp(n, m, graph, *, return_matching=False):
     return ans
 
 
-# 7. Edmonds 花算法：无向简单图的最大匹配，支持非连通图。O(n^3)
+# 7. Edmonds 花算法：无向简单图的最大匹配，支持非连通图。
 # graph[u] 存 u 的邻点，单条无向边在两个端点的邻接表中各存一次。
 # 返回 (匹配数, match)；match[u] 为 u 的匹配点，-1 表示未匹配。
 def blossom(n, graph):
@@ -475,7 +471,7 @@ def blossom(n, graph):
 # 7.2 最小权完美匹配（状态压缩动态规划）：无向赋权图。
 # matrix[i][j] 是边权，不存在的边用 inf 表示；矩阵应对称。
 # 返回 (匹配总权重, [(i, j), ...])，不存在完美匹配则返回 None。
-# k 为顶点数：时间 O(k * 2^k)，额外空间 O(2^k)；适用于顶点较少的图。
+# k 为顶点数：时间；适用于顶点较少的图。
 def minimum_weight_perfect_matching(matrix):
     k = len(matrix)
     if k % 2:
@@ -519,25 +515,6 @@ def minimum_weight_perfect_matching(matrix):
 
 
 # 8. Prim：求无向带权图的最小生成树，顶点编号为 0 到 n-1。
-# 两版都用 mw[v] 记录当前树到未入树顶点 v 的最小边权。
-# 朴素版每轮扫描 mw 选最小者，再扫描矩阵的一行更新 mw。
-#   时间 O(n^2)，额外空间 O(n)。题目直接给矩阵或图较稠密时优先考虑。
-# 堆优化版用最小堆选 mw 最小的顶点，再遍历该点的邻接表更新 mw。
-#   设 m 为边数，时间 O(n + m log(m + 1))，额外空间 O(n + m)。
-#   图较稀疏、题目给边表或邻接表时优先考虑。
-# 两版均返回 (总权重, parent)；不连通返回 None，空图返回 (0, [])。
-# parent[0] = -1，树边可用 [(parent[v], v) for v in range(1, n)] 提取。
-#
-# 同一个三点图的两种调用：
-# INF = float('inf')
-# matrix = [[0, 2, INF], [2, 0, 1], [INF, 1, 0]]
-# graph = [[(1, 2)], [(0, 2), (2, 1)], [(1, 1)]]
-# result = prim_naive(3, matrix)       # (3, [-1, 0, 1])
-# result = prim(3, graph)              # (3, [-1, 0, 1])
-# if result is not None:
-#     total, parent = result
-#     print(total)
-
 
 # 8.1 朴素 Prim（邻接矩阵）
 # matrix[u][v] 为边权；无向图的矩阵应对称，重边保留最小权值。
@@ -571,9 +548,6 @@ def prim_naive(n, matrix):
 
 
 # 8.2 堆优化 Prim（带权邻接表）
-# graph[u] 存放 (v, w)。无向边 (u, v, w) 要在两个端点各加入一次：
-# graph[u].append((v, w))
-# graph[v].append((u, w))
 def prim(n, graph):
     if n == 0:
         return 0, []
@@ -602,8 +576,6 @@ def prim(n, graph):
 
 # 8.3 Kruskal（克鲁斯卡尔，教材算法 6.3）：无向赋权图。
 # edges = [(u, v, w), ...]，每条无向边只传一次，支持负权、重边、自环。
-# 返回 (最小生成树总权重, 树边列表)；非连通图返回 None，原 edges 不变。
-# 时间 O(n + m log m)，额外空间 O(n + m)；并查集采用路径压缩、按大小合并。
 def kruskal(n, edges):
     parent = list(range(n))            # 建树：每个顶点初始单独成树
     size = [1] * n
@@ -643,10 +615,6 @@ def kruskal(n, edges):
 
 # 8a. Edmonds-Johnson（埃德蒙兹-约翰逊，教材算法 6.4）：中国邮递员问题。
 # edges = [(u, v, w), ...]，要求连通无向图、边权非负有限；允许重边和自环。
-# 返回 (最短闭合路线总权重, 顶点序列)，非连通图返回 None。
-# return_edge_ids=True 时额外返回每一步所走的原始边下标，可区分不同权值的重边。
-# k 为奇度顶点数；最小权完美匹配使用精确的状压 DP（并非多项式加权花算法），
-# 因此总时间 O(n + m + k*(n+m)*log(n+m+1) + k*2^k)，适合 k 较小的情况。
 def edmonds_johnson(n, edges, *, return_edge_ids=False):
     m = len(edges)
     if n == 0:
@@ -740,9 +708,7 @@ def edmonds_johnson(n, edges, *, return_edge_ids=False):
 
 
 # 8b. 最近邻点算法（Nearest Neighbor，教材算法 6.5）：旅行商问题 TSP。
-# matrix[u][v] 为完整、对称、非负有限的边权矩阵；s 为起点。
-# 每次选择距当前顶点最近的未访问顶点，最后返回起点。
-# 返回 (回路总权重, 顶点序列)；并不保证最优。时间 O(n^2)，额外空间 O(n)。
+
 def nearest_neighbor_tsp(n, matrix, s=0):
     if n == 0:
         return 0, []
@@ -777,9 +743,6 @@ def nearest_neighbor_tsp(n, matrix, s=0):
 
 # 8b. Christofides-Serdyukov（克里斯托菲德斯-谢尔久科夫，教材算法 6.6）。
 # 求完全非负赋权无向图的 TSP 近似解；边权满足三角不等式时有 3/2 近似保证。
-# matrix[u][v] 为对称的边权矩阵；返回 (回路总权重, 顶点序列)。
-# k 为最小生成树中的奇度顶点数；本库使用状压 DP 求最小权完美匹配，
-# 故时间 O(n^2 + k*2^k)，额外空间 O(n + k^2 + 2^k)；并非多项式加权花算法版本。
 def christofides_serdyukov(n, matrix):
     if n == 0:
         return 0, []
@@ -844,9 +807,7 @@ def dijkstra(n, graph, s):
     return dist
 
 
-# 10. Bellman-Ford：有向带权图，允许负权边。每轮备份距离，最坏 O(n * (n + e))。
-# edges = [(u, v, w), ...]；求源点 s 到所有点的最短距离。
-# 不可达为 float('inf')；存在从 s 可达的负环时返回 None。
+# 10. Bellman-Ford：有向带权图，允许负权边。
 # 不可达部分的负环不影响本次单源结果；无向图需把每条边存成两个方向。
 def bellman_ford(n, edges, s):
     INF = float('inf')
@@ -868,8 +829,7 @@ def bellman_ford(n, edges, s):
     return dist
 
 
-# 11. Johnson：有向带权图，允许负权边；有负环返回 None。
-# edges = [(u, v, w), ...]；返回 dist[s][v]，不可达为 float('inf')。
+# 11. Johnson：有向带权图，允许负权边。
 # 时间 O(n*m + n*(n+m)*log(n+m))，返回矩阵占 O(n^2) 空间。
 def johnson(n, edges):
     h = [0] * n  # 等价于增加一个到所有顶点的边权均为 0 的超级源点
@@ -909,9 +869,8 @@ def johnson(n, edges):
     return answers
 
 
-# 12. 强连通定向（教材算法 7.1）：无向图，可含重边、自环。O(n + m)
+# 12. 强连通定向（教材算法 7.1）：无向图，可含重边、自环。
 # edges = [(u, v), ...]，每条无向边只传一次；返回相同顺序的有向边列表。
-# 根据 Robbins 定理，连通无割边的无向图才存在强连通定向；否则返回 None。
 # DFS 树边定向为父 -> 子，后向边定向为后代 -> 祖先，并用 low 检测割边。
 def strong_orientation(n, edges):
     if n == 0:
@@ -938,9 +897,9 @@ def strong_orientation(n, edges):
             if d[v] == 0:               # 树边：父顶点 u -> 子顶点 v
                 dfs(v)
                 low[u] = min(low[u], low[v])
-                if low[v] > d[u]:       # 存在割边，不可能强连通定向
+                if low[v] > d[u]:       
                     has_bridge = True
-            else:                       # 后向边：后代 u -> 祖先 v（含自环）
+            else:                       
                 low[u] = min(low[u], d[v])
 
     dfs(0)
@@ -949,8 +908,7 @@ def strong_orientation(n, edges):
     return arcs
 
 
-# 12. Tarjan 强连通分支：有向图。O(n + m)
-# 返回 (components, belong)；belong[u] 是 u 所在分支在 components 中的下标。
+# 12. Tarjan 强连通分支：有向图。
 def tarjan_scc(n, graph):
     d = [0] * n
     low = [0] * n
@@ -992,9 +950,6 @@ def tarjan_scc(n, graph):
 # 13.1 Edmonds-Karp（以 BFS 找增广路的 Ford–Fulkerson 算法）
 # 返回最大流的值
 # 顶点编号为1~n
-# 多源多汇时可设 s = n + 1、t = n + 2。
-# 在边表中加 (s, 源点, cap_bound) 和 (汇点, t, cap_bound)。
-# cap_bound 可取原图所有边容量之和。用新边表调用 EK_maxflow(n + 2, len(edges), s, t, edges)。
 def EK_maxflow(n,m,s,t,edges):
     if s == t:
         return 0
@@ -1042,10 +997,6 @@ def EK_maxflow(n,m,s,t,edges):
 
 # 13.2 Dinic：BFS 建分层图，再用 DFS 反复推流，直到分层图中没有增广路。
 # 当前弧 cur[u] 记录本轮从 u 检查到了哪条边，跳过已经排除的边。
-# 最坏时间 O(n^2 * m)，空间 O(n + m)。顶点编号 1~n。
-# edges 中的 (u, v, c) 表示容量为 c 的有向边，c >= 0。返回最大流值。
-# 参数与 EK_maxflow 相同；m 可填 len(edges)，建图时直接遍历 edges。
-# 示例：dinic_maxflow(4, 4, 1, 4, [(1, 2, 1), (2, 4, 1), (1, 3, 1), (3, 4, 1)]) == 2
 def dinic_maxflow(n, m, s, t, edges):
     if s == t:
         return 0
@@ -1102,7 +1053,7 @@ def dinic_maxflow(n, m, s, t, edges):
 
 # 14. 最小边覆盖集（课本算法 8.1）：无向简单图，graph[u] 存 u 的邻点。
 # 二分图用 HK，一般图用花算法求最大匹配；有孤立点时返回 None。
-# 返回 {(u, v), ...}，每条边按 u < v 保存；空图返回空集。
+
 def minimum_edge_cover(n, graph):
     for u in range(n):
         if not graph[u]:
@@ -1201,8 +1152,6 @@ def approx_vertex_cover(n, edges):
 
 
 # 14. 最小点支配集近似算法（最大度贪心，教材算法 8.5）：无向简单图。
-# graph[u] 存 u 的邻点；每轮选剩余图中度最大的顶点加入点支配集，并删去该点及其邻点。
-# 使用最大堆（以 -deg 入堆）惰性维护当前度数，时间 O((n + m) log(n + m + 1))，额外空间 O(n + m)。
 # 返回点支配集顶点列表；原 graph 不变。
 def approx_dominating_set(n, graph):
     deg = [len(graph[u]) for u in range(n)]
@@ -1230,12 +1179,7 @@ def approx_dominating_set(n, graph):
     return dominating_set
 
 
-# 15. 二分图边染色（DCEC、MDMatching 与 EulerPartition，教材算法 9.1～9.3）
-# edges[e] = (u, v)，每条无向边只传一次，顶点从 0 编号。
-# dece 返回与输入边顺序一致的颜色列表，颜色从 1 编号。
-# md_matching 返回匹配边在 edges 中的下标，覆盖所有最大度顶点（Δ > 0）。
-# 两个函数在无边时返回 []，在图含奇圈时返回 None。
-# euler_partition 适用于任意无向图，返回边不相交的极长迹或闭迹（边下标列表）。
+# 15. 二分图边染色
 def _coloring_bipartition(n, edges):
     graph = [[] for _ in range(n)]
     for u, v in edges:
@@ -1407,9 +1351,7 @@ def dece(n, edges):
     return colors
 
 
-# 15. 欧拉划分（EulerPartition，教材算法 9.3）：无向图，可含重边、自环。O(n + m)
-# edges[e] = (u, v)，每条无向边只传一次；优先从奇度顶点出发构造极长开迹，
-# 剩余全偶度部分构造闭迹。返回各迹的边下标列表，无边时返回 []；原 edges 不变。
+# 15. 欧拉划分（EulerPartition，教材算法 9.3）：无向图，可含重边、自环。
 def euler_partition(n, edges):
     if not edges:
         return []
@@ -1439,8 +1381,6 @@ def euler_partition(n, edges):
 
 
 # 16. Misra–Gries 边染色：无向简单图，至多使用 Δ+1 种颜色。
-# edges[e] = (u, v)；返回与输入边顺序一致的颜色列表，颜色从 1 编号。
-# 时间 O(m*n + n*Δ)，空间 O(m + n*(Δ+1))；无边时返回 []。
 def misra_gries(n, edges):
     if not edges:
         return []
@@ -1482,7 +1422,6 @@ def misra_gries(n, edges):
         colors[edge_id] = 0
 
     for first_edge, (center, last_vertex) in enumerate(edges):
-        # 1. 用扇尾的一个空闲色 d 延长扇，直到中心没有 d 边或 d 边已在扇中。
         fan = [first_edge]
         in_fan = {first_edge}
         while True:
@@ -1525,8 +1464,6 @@ def misra_gries(n, edges):
 
 
 # 17. 正常点染色近似算法（按度降序贪心 / Welsh-Powell，教材算法 9.5）：无向简单图。
-# graph[u] 存 u 的邻点；将顶点按度从大到小排序，依次分配邻点未使用的最小颜色（从 1 编号）。
-# 至多使用 Δ+1 种颜色，返回颜色列表 colors（空图返回 []）；时间 O(n log n + m)，额外空间 O(n)。
 def greedy_vertex_coloring(n, graph):
     def degree(u):
         return len(graph[u])
@@ -1542,9 +1479,6 @@ def greedy_vertex_coloring(n, graph):
 
 
 # 18. 平面图判定（DMP 算法，教材算法 10.1）：无向图，支持非连通图、含割点/重边/自环。
-# graph[u] 存 u 的邻点；先去自环与重边并用块分解拆分为 2 连通块，对每个块运行 DMP：
-# 从任意简单圈开始逐步将片段中的路嵌入唯一可行面（或任意可行面），直至全部嵌入或无可行面。
-# 返回 True（可平面图）或 False（不可平面图）；原 graph 不变。
 def _dmp_biconnected(k, adj):
     m = sum(len(neighbors) for neighbors in adj) // 2
     if k <= 4:
